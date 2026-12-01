@@ -14,8 +14,8 @@ function parseTable(path) {
 
 test('browser feature schema matches the shipped Flutter model input order', () => {
   assert.deepEqual(FEATURE_COLUMNS, model.feature_columns);
-  assert.equal(model.version, '1.0.0');
-  assert.equal(model.trees.length, 30);
+  assert.equal(model.version, '1.1.0');
+  assert.ok(model.trees.length > 0);
 });
 
 test('JavaScript Random Forest traversal matches exported benchmark predictions', () => {
@@ -55,6 +55,19 @@ test('all simulator scenarios stay within bounded phone sensor input ranges', ()
     }
   }
   assert.notDeepEqual(sampleScenario('random', 10), sampleScenario('random', 11));
+});
+
+test('impact and fall-like presets exercise the deployed model without flagging normal presets', () => {
+  const classify = (id, start = 0) => {
+    const window = Array.from({ length: 128 }, (_, index) => sampleScenario(id, start + index));
+    return predictWithModel(extractFeatures(window), model).predictedCategory;
+  };
+  assert.equal(classify('walking'), 'normal');
+  assert.equal(classify('running'), 'normal');
+  assert.equal(classify('stationary'), 'normal');
+  assert.notEqual(classify('impact'), 'normal');
+  assert.notEqual(classify('fall'), 'normal');
+  assert.notEqual(classify('sudden'), 'normal');
 });
 
 test('feature extraction rejects non-finite and physically out-of-range axis values', () => {

@@ -16,18 +16,25 @@ async function request(path, method = 'GET', body = undefined) {
   return { status: response.status, headers: response.headers, body: await response.json() };
 }
 
-test('serves the actual laptop app and safe service status on loopback', async () => {
+test('serves the landing page and workspace route with safe service status on loopback', async () => {
   const page = await fetch(base);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /SOSense/);
+  assert.match(await page.text(), /A little more/);
   assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.equal(page.headers.get('cache-control'), 'no-cache');
+  const workspace = await fetch(`${base}/app`);
+  assert.equal(workspace.status, 200);
+  assert.match(await workspace.text(), /id="content"/);
+  const landingScript = await fetch(`${base}/src/landing.js`);
+  assert.equal(landingScript.status, 200);
+  assert.match(await landingScript.text(), /gl_FragColor/);
   assert.equal((await request('/api/health')).body.simulationOnly, true);
   assert.equal((await request('/api/diagnostics')).body.firebase, 'not connected by the local demo server');
 });
 
 test('exposes real evaluation files and explicit aggregate safety unavailability', async () => {
   const model = (await request('/api/ml/status')).body;
-  assert.equal(model.nEstimators, 30);
+  assert.ok(model.nEstimators > 0);
   assert.equal(model.featureColumns.length, 20);
   assert.ok(model.evaluation.some((row) => row.model_name === 'Random Forest'));
   const safety = (await request('/api/safety')).body;

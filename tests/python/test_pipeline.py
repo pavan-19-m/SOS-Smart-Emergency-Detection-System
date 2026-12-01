@@ -74,7 +74,8 @@ def test_feature_extraction_and_rule_detector():
     # Construct synthetic crash-like window (1, 128, 3)
     tot_acc = np.zeros((1, 128, 3), dtype=np.float32)
     tot_acc[:, :, 2] = 9.81
-    tot_acc[0, 40:44, 0] = 65.0
+    tot_acc[0, 40:42, 0] = 65.0
+    tot_acc[0, 42:44, 0] = -65.0
     body_acc = tot_acc.copy()
     body_acc[:, :, 2] -= 9.81
     gyro = np.zeros((1, 128, 3), dtype=np.float32)

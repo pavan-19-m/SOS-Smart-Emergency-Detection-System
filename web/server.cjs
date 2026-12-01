@@ -187,7 +187,8 @@ function createServer() {
       let requestPath;
       try { requestPath = decodeURIComponent(pathname); }
       catch (_) { return json(res, 400, { error: 'bad_path' }); }
-      const target = path.resolve(ROOT, `.${requestPath === '/' ? '/index.html' : requestPath}`);
+      const staticPath = requestPath === '/' ? '/landing.html' : requestPath === '/app' ? '/index.html' : requestPath;
+      const target = path.resolve(ROOT, `.${staticPath}`);
       if (target !== ROOT && !target.startsWith(`${ROOT}${path.sep}`)) return json(res, 403, { error: 'forbidden' });
       if (!fs.existsSync(target) || !fs.statSync(target).isFile()) return json(res, 404, { error: 'not_found' });
       res.writeHead(200, {
@@ -195,7 +196,7 @@ function createServer() {
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-src https://www.openstreetmap.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-        'Cache-Control': target.endsWith('index.html') ? 'no-cache' : 'public, max-age=300',
+        'Cache-Control': 'no-cache',
       });
       fs.createReadStream(target).pipe(res);
     } catch (error) {
@@ -207,19 +208,35 @@ function createServer() {
 }
 
 if (require.main === module) {
-  const port = Number(process.env.SOS_PORT || process.env.PORT || 3000);
+  const requestedPort = Number(process.env.SOS_PORT || process.env.PORT || 3000);
   const host = process.env.SOS_HOST || '127.0.0.1';
   const server = createServer();
-  server.on('error', (error) => {
-    if (error.code === 'EADDRINUSE') {
-      console.error(`Port ${port} is already in use. Set SOS_PORT to another free port and retry.`);
-    } else console.error(`SOS local server failed: ${error.message}`);
-    process.exitCode = 1;
-  });
-  server.listen(port, host, () => {
-    console.log(`SOS local platform is ready at http://${host}:${port}`);
-    console.log('Simulation-only server. No Firebase, SMS, email or FCM dispatch is connected. Press Ctrl+C to stop.');
-  });
+  const candidates = process.env.SOS_PORT || process.env.PORT
+    ? [requestedPort]
+    : Array.from({ length: 11 }, (_, index) => requestedPort + index);
+  const listenAt = (index) => {
+    const port = candidates[index];
+    if (port == null) {
+      console.error(`SOS could not find an open port from ${requestedPort} to ${candidates.at(-1)}. Set SOS_PORT to choose one.`);
+      process.exitCode = 1;
+      return;
+    }
+    server.once('error', (error) => {
+      if (error.code === 'EADDRINUSE' && index + 1 < candidates.length && !process.env.SOS_PORT && !process.env.PORT) {
+        console.warn(`Port ${port} is busy; trying ${candidates[index + 1]}.`);
+        listenAt(index + 1);
+      } else {
+        console.error(`SOS local server failed on port ${port}: ${error.message}`);
+        process.exitCode = 1;
+      }
+    });
+    server.listen(port, host, () => {
+      console.log(`SOS local platform is ready at http://${host}:${server.address().port}`);
+      console.log(`Open / for the SOS overview and /app for the workspace.`);
+      console.log('Simulation-only server. No Firebase, SMS, email or FCM dispatch is connected. Press Ctrl+C to stop.');
+    });
+  };
+  listenAt(0);
 }
 
 module.exports = { createServer };

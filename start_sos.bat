@@ -20,11 +20,12 @@ if %NODE_MAJOR% LSS 18 (
   exit /b 1
 )
 echo Starting SOSense local laptop workspace...
-echo Open http://localhost:3000 in Chrome or Edge.
+echo The server tries ports 3000 through 3010 and prints the selected address.
+echo Open the printed address with /app for the dashboard.
 echo Simulation mode is enforced. No emergency notifications will be sent.
 npm run start
 if errorlevel 1 (
-  echo SOS did not start. If port 3000 is occupied, use PowerShell: $env:SOS_PORT=3001; npm run start
+  echo SOS did not start. If all default ports are occupied, use PowerShell: $env:SOS_PORT=3011; npm run start
   pause
   exit /b 1
 )

@@ -1,33 +1,28 @@
 # Testing and Validation Report
 
-All results reported below are from **actual test runs executed in this session**. Where an SDK or hardware was absent on the host machine, that limitation is reported explicitly without fabricating results.
+Results below are from commands actually run during the December 1, 2026 completion pass.
 
-## 1. Python Data, ML, SQL & Security Policy Suite (`pytest`)
-- **Command:** `.venv\Scripts\python.exe -m pytest tests -v`
-- **Result:** **8 / 8 PASSED (7.44s)**
-- **Covered Tests:**
-  - `test_data_cleaning_and_quality_report`: Verified `11,499` cleaned rows, `0` missing values, `0` NaN/Inf, `0` invalid timestamps, `0` sampling errors.
-  - `test_subject_disjoint_split_zero_leakage`: Verified `0` subject overlap between `train_features.csv` and `test_features.csv`.
-  - `test_data_source_provenance_honesty`: Verified real UCI HAR rows are exclusively tagged `uci_har_public_real` / `normal` and simulations are tagged `controlled_physics_simulation`.
-  - `test_feature_extraction_and_rule_detector`: Verified 20-feature extraction and `crash_candidate` baseline classification.
-  - `test_sklearn_to_json_inference_parity`: Verified 100% prediction match across 40 test samples between scikit-learn Random Forest and portable JSON tree traversal.
-  - `test_sql_database_and_powerbi_exports`: Verified SQLite tables (`11,499` sensor rows) and all 7 CSV exports.
-  - `test_firestore_security_rules_policy`: Verified password rejection and server-only notification creation in `firestore.rules`.
-  - `test_end_to_end_sensor_to_incident_flow`: Verified 50 Hz fall-like window -> feature extraction -> portable Random Forest inference.
-  - **Bug Discovered & Fixed During Testing:** Initially `test_end_to_end_sensor_to_incident_flow` failed because the synthetic test fixture subtracted `9.81` from Z-axis after a 90° phone rotation, leaving residual gravity on X/Z in `body_acc`. Corrected the fixture's gravity-free `body_acc` post-impact segment; test then passed.
+## Web workspace and sensor inference
 
-## 2. EDA Jupyter Notebook Execution (`nbconvert`)
-- **Command:** `.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace data_science\notebooks\01_exploratory_data_analysis.ipynb`
-- **Result:** **PASSED** (wrote `1,086,143` bytes with all charts and descriptive statistics embedded).
+- `npm run check` — passed. Node syntax checks covered the local server, application, landing page, sensor engine, and scenarios.
+- `npm test` — **13 passed, 0 failed**. Covers served landing/workspace routes, CSP and asset behavior, actual model bundle and benchmark prediction parity, sensor feature validation and physical bounds, anomaly vs normal scenario labels, API input validation, simulation-only incident isolation, journey check-in/missed handling, reset, and path traversal protection.
+- Browser verification — landing page rendered and navigated into `/app`; overview and sensor lab rendered; real exported-model inference ran on a simulated 128-sample window; scenario playback advanced; simulation countdown could be cancelled or confirmed; simulated incident output explicitly reported suppressed dispatch/mock-only notification. The page showed the live sample count and inference result.
 
-## 3. Firebase Cloud Functions Unit Tests (`node --test`)
-- **Command:** `cd backend\functions && npm run lint && npm test`
-- **Result:** **7 / 7 PASSED (178.9 ms)**
-- **Covered Tests:** Validator secret-field rejection, stale/invalid GPS Maps URL rejection, contact validation, authorized responder checks, Demo Mode FCM suppression, primary-to-secondary escalation after delay, duplicate dispatch prevention, and acknowledgement escalation halt.
+## Python data and ML pipeline
 
-## 4. Flutter / Android Test & Build Status (Host Limitation)
-- **Authored Test Suites:**
-  - `mobile_app/test/sosense_unit_test.dart` (form validators, 20-feature extractor, Random Forest JSON inference, simulation/offline notification guards)
-  - `mobile_app/test/sosense_widget_test.dart` (SOS button UI, Demo Center verification countdown banner)
-  - `mobile_app/integration_test/app_e2e_test.dart` (login -> simulated accident -> verification -> acknowledgement)
-- **Execution Status:** **Not executed on this host** because **Flutter SDK** and **Android SDK** are not installed in this environment. No Flutter test results or Android APK builds are claimed or fabricated.
+- `.venv\Scripts\python.exe data_science\scripts\04_feature_engineering.py` — passed; generated 11,499 windows, 8,192 train windows and 3,307 test windows; verified 28 train and 12 test subjects with no overlap.
+- `.venv\Scripts\python.exe data_science\scripts\06_train_and_evaluate_ml.py` — passed; retrained and exported model bundle version 1.1.0 and refreshed evaluation outputs. The deployed Random Forest used 30 trees and achieved 100% accuracy on the controlled, subject-disjoint event holdout; this is not real-world fall/accident validation. The separate real UCI HAR activity benchmark achieved 78.79% accuracy and 0.78955 macro F1 on 2,947 everyday-activity windows.
+- `.venv\Scripts\python.exe -m pytest tests -q` — **11 passed, 0 failed**. Includes feature extraction/rule classification, model traversal parity, SQL/Power BI export checks, simulation data provenance, and safety guards.
+- Impact fixture adjustment — balanced the test fixture's impact pulse so the per-window mean gravity estimate remains representative; the deployed feature implementation was not weakened to satisfy an incompatible fixture.
+
+## Firebase Functions
+
+- `npm test` in `backend/functions` — **10 passed, 0 failed**. Covers validation, demo-mode FCM suppression, primary/secondary escalation and acknowledgement behavior, and safety snapshot APIs.
+- `npm run lint` — passed (Node syntax checks over the Functions entry point, safety service, emergency service and validators).
+- Live Firebase auth, Firestore and FCM — not tested because this checkout has no Firebase project binding or live credentials. Local simulation never dispatches notifications.
+
+## Mobile and remaining verification
+
+- Flutter analyzer, widget/device tests, and APK build — not run because Flutter/Dart and Android SDK are not installed in this environment. Mobile source and model asset were preserved and the model asset was synchronized to version 1.1.0.
+- Official Bengaluru source CSV download — not completed; publisher requests were blocked by an upstream access challenge. Therefore no source rows, geometries, hotspot pins or refresh claims were fabricated.
+- Cross-platform integration against a live authenticated backend — not tested. The local web service is intentionally a simulation-only demonstration backend.

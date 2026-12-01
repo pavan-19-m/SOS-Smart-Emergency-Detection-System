@@ -10,11 +10,11 @@
 
 ### Laptop browser workspace
 
-The local web workspace adds a laptop dashboard and **SIMULATED SENSOR DATA — NOT FROM A REAL DEVICE** lab without installing web dependencies. With Node.js 18 or newer, run `start_sos.bat` or `npm start`, then open [http://localhost:3000](http://localhost:3000). It includes actual bundled-model inference, bounded sensor scenarios, local emergency/countdown exercises, a safety-data availability view, journeys, local contact labels, incident history, model information and diagnostics. Browser simulation is isolated from Firebase, FCM, SMS and email. Test data is memory-only and disappears when the local server restarts.
+The local web workspace adds a laptop dashboard and **SIMULATED SENSOR DATA — NOT FROM A REAL DEVICE** lab without installing web dependencies. With Node.js 18 or newer, run `start_sos.bat` or `npm start`. The server tries ports 3000–3010 and prints the URL it actually selected. `/` is the interactive product introduction; open `/app` for the working dashboard. It includes actual bundled-model inference, bounded sensor scenarios, local emergency/countdown exercises, a safety-data availability view, journeys, local contact labels, incident history, model information and diagnostics. Browser simulation is isolated from Firebase, FCM, SMS and email. Test data is memory-only and disappears when the local server restarts.
 
 See [Local Setup](docs/LOCAL_SETUP_GUIDE.md), [Dashboard Guide](docs/WEB_DASHBOARD_GUIDE.md), and [Project Audit](docs/PROJECT_AUDIT.md). The source-supported safety aggregates currently do not provide map coordinates; the map must not be interpreted as displaying incident points.
 
-- Start browser workspace: `npm start`
+- Start browser workspace: `npm start` (then use the printed `/app` URL)
 - Web checks: `npm run check` and `npm test`
 - Existing backend tests: `npm run test:backend`
 - Existing Python suite: `npm run test:python`

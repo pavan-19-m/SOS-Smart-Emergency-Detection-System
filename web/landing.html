@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121f">
+  <meta name="description" content="SOSense connects motion sensing, model-assisted anomaly review, user verification and personal safety tools.">
+  <title>SOSense — Awareness in motion</title>
+  <link rel="stylesheet" href="/src/landing.css">
+  <script type="module" src="/src/landing.js"></script>
+</head>
+<body>
+  <header class="landing-header">
+    <a class="landing-brand" href="/" aria-label="SOSense home"><span class="brand-symbol">S</span><span>SOSENSE<small>PERSONAL SAFETY SYSTEM</small></span></a>
+    <nav class="landing-nav" aria-label="Main"><a href="#how-it-works">How it works</a><a href="#safety-tools">Safety tools</a><a href="#intelligence">Data & AI</a></nav>
+    <a class="header-cta" href="/app">Open workspace <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal-light"></span> MOTION AWARENESS · HUMAN CONTROL</p>
+        <h1 id="hero-title">A little more<br><em>aware</em> of what<br>happens next.</h1>
+        <p class="hero-description">SOSense explores how phone motion sensors, model-assisted review and a human verification step can work together when an unexpected movement pattern needs attention.</p>
+        <div class="hero-actions"><a class="button-primary" href="/app">Enter SOS workspace <span aria-hidden="true">→</span></a><a class="button-quiet" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+        <div class="hero-proof"><span class="proof-icon">01</span><p><strong>Designed around a response,</strong><br>not an unverified prediction.</p><span class="proof-divider"></span><span class="proof-caption">LOCAL DEMO<br>MODE AVAILABLE</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Animated three-dimensional safety globe visualization">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <canvas id="safety-globe" aria-label="Interactive 3D globe with connected safety nodes"></canvas>
+        <div class="visual-callout callout-top"><span class="callout-line"></span><span>INERTIAL SIGNAL</span><strong>Motion window</strong></div>
+        <div class="visual-callout callout-right"><span class="callout-point"></span><span>MODEL REVIEW</span><strong>Potential anomaly</strong></div>
+        <div class="visual-callout callout-bottom"><span class="callout-point cyan"></span><span>USER IN CONTROL</span><strong>Verification step</strong></div>
+        <div class="visual-index"><span>01</span><span class="index-rule"></span><span>PERSONAL SAFETY NETWORK</span></div>
+        <noscript><div class="canvas-fallback">Motion awareness<br><span>Sensor → analysis → verification</span></div></noscript>
+      </div>
+      <a class="scroll-cue" href="#how-it-works"><span></span> SCROLL TO EXPLORE</a>
+    </section>
+
+    <section class="intro-section" id="why-sos">
+      <div class="section-kicker">01 / THE CHALLENGE</div>
+      <div class="intro-grid"><h2>In a critical moment,<br>asking for help can be hard.</h2><div><p>Unexpected falls or impacts can interrupt a person’s ability to reach for a phone. SOSense is a project exploring whether motion patterns can help surface a possible event, while leaving room for the person to cancel or confirm.</p><p class="muted-copy">It is an assistive concept under development. Sensor patterns can be ambiguous, and this system is not a substitute for emergency services or a guarantee that an event will be detected.</p></div></div>
+    </section>
+
+    <section class="flow-section" id="how-it-works">
+      <div class="section-kicker">02 / A HUMAN-CENTERED FLOW</div>
+      <div class="section-heading"><h2>From motion to a<br>moment of confirmation.</h2><p>A model can flag a pattern for review. The user remains part of the decision before a real emergency response proceeds.</p></div>
+      <div class="flow-track" aria-label="Sensor monitoring, pattern analysis, potential anomaly, user verification, and response">
+        <article class="flow-step"><span class="step-no">01</span><span class="flow-glyph glyph-sensor"></span><h3>Sense</h3><p>Phone accelerometer and gyroscope samples, when available and permitted.</p></article>
+        <span class="flow-connector"></span>
+        <article class="flow-step"><span class="step-no">02</span><span class="flow-glyph glyph-analysis"></span><h3>Review</h3><p>A time-windowed feature pipeline passes motion to the existing classifier.</p></article>
+        <span class="flow-connector"></span>
+        <article class="flow-step"><span class="step-no">03</span><span class="flow-glyph glyph-anomaly"></span><h3>Flag</h3><p>A non-normal label means a potential anomaly, not a confirmed accident.</p></article>
+        <span class="flow-connector"></span>
+        <article class="flow-step featured-step"><span class="step-no">04</span><span class="flow-glyph glyph-verify"></span><h3>Verify</h3><p>A configurable prompt gives the user a chance to cancel or confirm.</p></article>
+        <span class="flow-connector"></span>
+        <article class="flow-step"><span class="step-no">05</span><span class="flow-glyph glyph-response"></span><h3>Respond</h3><p>Configured mobile workflows may notify chosen contacts after confirmation.</p></article>
+      </div>
+    </section>
+
+    <section class="capabilities-section" id="safety-tools">
+      <div class="section-kicker">03 / PERSONAL SAFETY TOOLS</div>
+      <div class="section-heading"><h2>Built around everyday<br>movement and response.</h2><p>Features depend on device permissions and backend configuration. The laptop workspace keeps its exercises isolated from real contacts.</p></div>
+      <div class="capability-grid">
+        <article class="capability-card capability-large"><span class="cap-no">A / MOTION</span><div class="mini-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Movement, in context.</h3><p>The phone app samples motion and evaluates short windows. The laptop lab lets you explore that pipeline using data explicitly marked as simulated.</p><a href="/app" class="text-link">Explore the simulator <span>→</span></a></article>
+        <article class="capability-card"><span class="cap-no">B / CHECK-IN</span><span class="cap-icon icon-check">✓</span><h3>A journey with check-ins.</h3><p>Mobile safety journeys and check-in flows help a user share progress and handle a missed check-in where the configured service supports it.</p></article>
+        <article class="capability-card"><span class="cap-no">C / SOS</span><span class="cap-icon icon-sos">!</span><h3>Human-confirmed response.</h3><p>Manual SOS and verification controls support a deliberate response flow. Laptop tests create mock records only; they contact nobody.</p></article>
+        <article class="capability-card capability-wide"><span class="cap-no">D / SAFETY INTELLIGENCE</span><div class="area-graphic" aria-hidden="true"><span class="area-line line-a"></span><span class="area-line line-b"></span><span class="area-line line-c"></span><span class="area-dot dot-a"></span><span class="area-dot dot-b"></span><span class="area-dot dot-c"></span></div><h3>Historical context, clearly labeled.</h3><p>Safety awareness should reflect the source’s actual geography and reporting period. Aggregate police-station or citywide records cannot justify precise street-level pins or a claim that a route is safe.</p><a href="/app" class="text-link">View source status <span>→</span></a></article>
+      </div>
+    </section>
+
+    <section class="intelligence-section" id="intelligence">
+      <div class="section-kicker">04 / DATA & MODEL HONESTY</div>
+      <div class="intelligence-grid"><div><h2>Useful signals.<br>Honest limits.</h2><p>SOSense’s motion model uses a 20-feature window and the project’s exported Random Forest. Its evaluation data includes human activity samples and controlled simulated anomalies; it is not a verified corpus of real accidents.</p><a href="/app" class="button-outline">Inspect model & data <span>↗</span></a></div><div class="integrity-panel"><div class="integrity-row"><span class="integrity-mark">01</span><div><strong>Potential anomaly</strong><p>A classifier label invites review. It does not establish what happened.</p></div></div><div class="integrity-row"><span class="integrity-mark">02</span><div><strong>Historical reporting</strong><p>Maps and summaries must preserve the granularity and age of their sources.</p></div></div><div class="integrity-row"><span class="integrity-mark">03</span><div><strong>Local simulation</strong><p>Test sensor data and incidents are marked simulated and kept from live dispatch.</p></div></div></div></div>
+    </section>
+
+    <section class="privacy-band"><div class="privacy-symbol">⌑</div><div><span class="section-kicker">05 / PERMISSION & CONTROL</span><h2>Your device. Your decision.</h2><p>Real sensor, location, account and contact features require the relevant operating-system permissions and project configuration. Review the app’s permission and privacy details before enabling them.</p></div><a href="/app" class="button-primary">Open the workspace <span>→</span></a></section>
+  </main>
+
+  <footer class="landing-footer"><a class="landing-brand" href="/"><span class="brand-symbol">S</span><span>SOSENSE<small>PERSONAL SAFETY SYSTEM</small></span></a><p>An intelligent sensor-based safety project.<br>Model output is not a guaranteed emergency determination.</p><div class="footer-links"><a href="/app">Workspace</a><a href="/app">Documentation</a><a href="https://github.com/pavan-19-m/SOS-Smart-Emergency-Detection-System" target="_blank" rel="noreferrer">GitHub ↗</a></div><span class="footer-mark">SOS / 2026</span></footer>
+</body>
+</html>

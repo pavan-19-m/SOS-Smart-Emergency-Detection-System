@@ -2,6 +2,8 @@
 
 Implemented identically in Python ([04_feature_engineering.py](file:///C:/Users/Erica%20Work/Desktop/Emergency-Tracking-System/SOS-Smart-Emergency-Detection-System/data_science/scripts/04_feature_engineering.py)) and Dart ([sensor_pipeline_service.dart](file:///C:/Users/Erica%20Work/Desktop/Emergency-Tracking-System/SOS-Smart-Emergency-Detection-System/mobile_app/lib/services/sensor_pipeline_service.dart)) to prevent train/serve skew.
 
+For deployment parity, gravity is estimated as the mean X/Y/Z acceleration vector in each 128-sample window and subtracted from each sample. The prior training pipeline used a separately filtered `body_acc` array that the on-device inference path does not receive. Training and the portable model bundle were regenerated with the deployed per-window calculation (bundle version 1.1.0). The supplied `body_acc` argument remains part of the existing preprocessing artifact, but the exported feature calculation does not consume it.
+
 ## Engineered Features (20 Features per 2.56s / 128-Sample Window)
 
 | Category | Features | Physical Rationale |

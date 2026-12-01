@@ -5,9 +5,9 @@
 1. Install Node.js 18 or newer and reopen the VS Code terminal.
 2. Open the repository folder in VS Code.
 3. Run `start_sos.bat`, or in PowerShell run `npm start` from the repository root.
-4. Open `http://localhost:3000` in Chrome or Edge. The server binds to loopback and requires no `npm install`.
+4. Open the exact address printed in the terminal. By default `/` is the product introduction and `/app` is the working dashboard (for example, `http://127.0.0.1:3000/app`). If port 3000 is occupied, the server automatically tries 3001 through 3010 and prints the selected port. The server binds to loopback and requires no `npm install`.
 
-If port 3000 is occupied, run `$env:SOS_PORT=3001; npm start` and open `http://localhost:3001`. Press Ctrl+C in the server terminal to stop it. Browser simulations are local, memory-only, and never contact real emergency contacts.
+To choose a fixed port, run `$env:SOS_PORT=3011; npm start` and open `http://127.0.0.1:3011/app`. Press Ctrl+C in the server terminal to stop it. Browser simulations are local, memory-only, and never contact real emergency contacts.
 
 ## Existing project commands
 

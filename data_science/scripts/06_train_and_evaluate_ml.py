@@ -96,7 +96,7 @@ def export_rf_to_json(rf_model: RandomForestClassifier, classes: list[str], scal
         })
     bundle = {
         "model_type": "RandomForestClassifier",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "classes": classes,
         "feature_columns": FEATURE_COLUMNS,
         "scaler_mean": [round(float(x), 6) for x in scaler.mean_],

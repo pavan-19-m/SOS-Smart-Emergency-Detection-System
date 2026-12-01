@@ -67,7 +67,12 @@ def extract_window_features(
     dt = 1.0 / fs_hz
 
     acc_mag = np.linalg.norm(tot_acc, axis=-1)      # (N, T)
-    body_mag = np.linalg.norm(body_acc, axis=-1)    # (N, T)
+    # Match the deployed Flutter/browser extractors: estimate gravity as the
+    # per-window mean vector, then subtract it. The earlier model features used
+    # a separately Butterworth-filtered body_acc signal, which inference never
+    # had access to and caused training/serving feature drift.
+    deploy_body_acc = tot_acc - tot_acc.mean(axis=1, keepdims=True)
+    body_mag = np.linalg.norm(deploy_body_acc, axis=-1)    # (N, T)
     gyro_mag = np.linalg.norm(gyro, axis=-1)        # (N, T)
 
     acc_mag_mean = acc_mag.mean(axis=1)
@@ -76,8 +81,8 @@ def extract_window_features(
     acc_mag_std = acc_mag.std(axis=1)
     acc_mag_var = acc_mag.var(axis=1)
 
-    # Signal Magnitude Area (SMA) across 3 axes of body acceleration
-    acc_sma = np.sum(np.abs(body_acc), axis=(1, 2)) / t_len
+    # Signal Magnitude Area (SMA) across 3 axes of window-centered acceleration
+    acc_sma = np.sum(np.abs(deploy_body_acc), axis=(1, 2)) / t_len
 
     # Signal energy
     acc_energy = np.mean(acc_mag ** 2, axis=1)

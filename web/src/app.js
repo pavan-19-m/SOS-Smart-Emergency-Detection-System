@@ -189,18 +189,18 @@ async function renderSensor() {
       <label class="checkbox-row"><input id="auto-verification" type="checkbox" ${localStorage.getItem('sos.autoPrompt') !== 'false' ? 'checked' : ''}> Open test verification on model anomaly</label></div>
       ${selected === 'custom' ? `<div class="spacer"></div>${customFields()}` : ''}
     </section>
-    <div class="spacer"></div><div class="grid two"><section class="card"><div class="section-title"><div><h2>Current sensor values</h2><p>Last sample · simulated timestamps advance at 50 Hz</p></div><span class="code-badge">${state.sampleIndex} samples</span></div>
+    <div class="spacer"></div><div class="grid two"><section class="card"><div class="section-title"><div><h2>Current sensor values</h2><p>Last sample · simulated timestamps advance at 50 Hz</p></div><span class="code-badge"><span data-sample-count>${state.sampleIndex}</span> samples</span></div>
       <div class="value-grid">${[['ax','ACC X','m/s²'],['ay','ACC Y','m/s²'],['az','ACC Z','m/s²'],['gx','GYRO X','rad/s'],['gy','GYRO Y','rad/s'],['gz','GYRO Z','rad/s'],['accMagnitude','ACC MAG','m/s²'],['gyroMagnitude','ROTATION MAG','rad/s']].map(([key,label,unit]) => `<div class="value-cell"><span>${label}</span><strong data-value="${key}">—</strong><small>${unit}</small></div>`).join('')}</div>
       <p class="small-copy">The 50 Hz 128-sample window uses the same overlapping window size and 20 model input features as the Flutter service. Browser playback speed changes wall-clock pacing only.</p>
     </section><section class="card"><div class="section-title"><div><h2>Inference status</h2><p>Existing serialized Random Forest · no random prediction fallback</p></div><span class="status-badge ${ml.ready ? 'green' : 'red'}"><span class="dot"></span>${ml.ready ? 'MODEL LOADED' : 'MODEL UNAVAILABLE'}</span></div>
-      <div class="source-row"><span class="source-icon">◈</span><div class="source-copy"><strong data-prediction>Awaiting a full sensor window</strong><small data-method>30-tree Random Forest · bundle ${esc(ml.version || 'unavailable')}</small><small data-conf>Confidence: —</small></div></div>
+      <div class="source-row"><span class="source-icon">◈</span><div class="source-copy"><strong data-prediction>Awaiting a full sensor window</strong><small data-method>${ml.nEstimators || '—'}-tree Random Forest · bundle ${esc(ml.version || 'unavailable')}</small><small data-conf>Confidence: —</small></div></div>
       <div class="source-row"><span class="source-icon">◷</span><div class="source-copy"><strong>Inference duration</strong><small data-latency>Measured per API prediction: —</small></div></div>
       <div class="source-row"><span class="source-icon">⌁</span><div class="source-copy"><strong>Event state</strong><small data-event-state>${state.latestPrediction ? esc(pretty(state.latestPrediction.predictedCategory)) : 'Waiting for 128 samples'}</small></div></div>
       <div class="notice-box">Inference confidence is from the model's class probability for this simulated window. It is not a calibrated real-world emergency probability.</div>
     </section>
     ${metricCard('Acceleration axes', 'm/s² · live window', lineChart(state.samples.slice(-150), ['ax','ay','az'], ['X','Y','Z'], ['', 'blue', 'amber']), '<div class="legend"><span><i></i>X</span><span><i class="blue"></i>Y</span><span><i class="amber"></i>Z</span></div>')}
     <div class="spacer"></div><div class="grid two">${metricCard('Gyroscope axes', 'rad/s · live window', lineChart(state.samples.slice(-150), ['gx','gy','gz'], ['X','Y','Z'], ['purple', '', 'amber']), '<div class="legend"><span><i style="background:#9b76b6"></i>X</span><span><i></i>Y</span><span><i class="amber"></i>Z</span></div>')}${metricCard('Magnitude', 'Acceleration / rotation', lineChart(state.samples.slice(-150), ['accMagnitude','gyroMagnitude'], ['Acceleration magnitude','Rotation magnitude'], ['', 'blue']), '<div class="legend"><span><i></i>Acceleration</span><span><i class="blue"></i>Rotation</span></div>')}</div>
-    <div class="spacer"></div><section class="card"><div class="section-title"><div><h2>Recent sample table</h2><p>Latest 10 simulated samples · not persisted</p></div><span class="badge-sim">TEST STREAM</span></div>${sampleTable()}</section>`;
+    <div class="spacer"></div><section class="card" id="sample-table-card"><div class="section-title"><div><h2>Recent sample table</h2><p>Latest 10 simulated samples · not persisted</p></div><span class="badge-sim">TEST STREAM</span></div>${sampleTable()}</section>`;
 }
 
 function customFields() {
@@ -215,6 +215,8 @@ function sampleTable() {
 
 function paintTelemetry() {
   const sample = state.samples.at(-1);
+  const sampleCount = content.querySelector('[data-sample-count]');
+  if (sampleCount) sampleCount.textContent = String(state.sampleIndex);
   if (sample) {
     const values = { ...sample, accMagnitude: Math.hypot(sample.ax, sample.ay, sample.az), gyroMagnitude: Math.hypot(sample.gx, sample.gy, sample.gz) };
     for (const [key, value] of Object.entries(values)) {
@@ -232,7 +234,7 @@ function paintTelemetry() {
     ];
     freshCharts.forEach((chart, i) => { const wrapper = document.createElement('div'); wrapper.innerHTML = sets[i]; chart.replaceWith(wrapper.firstElementChild); });
   }
-  const table = content.querySelector('section.card:last-child');
+  const table = content.querySelector('#sample-table-card');
   if (table) table.innerHTML = `<div class="section-title"><div><h2>Recent sample table</h2><p>Latest 10 simulated samples · not persisted</p></div><span class="badge-sim">TEST STREAM</span></div>${sampleTable()}`;
   if (state.latestPrediction) updatePredictionUI(state.latestPrediction);
 }
